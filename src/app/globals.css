@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Source Serif Pro", "Georgia", "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-ink antialiased;
+  }
+  ::selection {
+    background: #c7d2fe;
+  }
+}
+
+@layer components {
+  /* Highlighter marks inside the reading passage / transcript */
+  .hl-yellow {
+    background-color: #fef08a;
+    border-radius: 2px;
+  }
+  .hl-green {
+    background-color: #bbf7d0;
+    border-radius: 2px;
+  }
+  .hl-evidence {
+    background-color: #e0e7ff;
+    box-shadow: 0 0 0 2px #818cf8;
+    border-radius: 3px;
+  }
+  .scroll-pane {
+    @apply overflow-y-auto overscroll-contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+  .reading-prose p {
+    @apply mb-4 text-[15.5px] leading-[1.8] text-ink;
+  }
+}
+
+@layer utilities {
+  .perspective-1000 {
+    perspective: 1000px;
+  }
+  .preserve-3d {
+    transform-style: preserve-3d;
+  }
+  .backface-hidden {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .rotate-y-180 {
+    transform: rotateY(180deg);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

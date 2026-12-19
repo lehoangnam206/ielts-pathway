@@ -1,0 +1,230 @@
+// IELTS Pathway — Prisma schema
+//
+// Portable by design: the same models run on SQLite (default, zero setup) and PostgreSQL.
+// To switch to PostgreSQL, change `provider = "sqlite"` to `provider = "postgresql"` below
+// and point DATABASE_URL at your Postgres instance (see .env.example).
+//
+// Portability notes:
+//  - Enum-like fields are stored as String; the allowed values are documented next to each
+//    field and enforced in TypeScript (src/lib/types.ts).
+//  - JSON fields are stored as String containing serialized JSON and parsed with zod-backed
+//    helpers in src/lib/json.ts (SQLite has no native JSON column in Prisma 5).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique // stored lower-case
+  phone         String?   @unique // E.164, e.g. +84901234567
+  passwordHash  String    @default("") // scrypt; empty = cannot sign in with a password
+  targetBand    Float     @default(7.0)
+  currentBand   Float     @default(0)
+  streakCount   Int       @default(0)
+  lastStudyDate DateTime?
+  dailyGoalMins Int       @default(45)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  cardProgress UserCardProgress[]
+  attempts     UserAttempt[]
+  activities   DailyActivity[]
+  sessions     Session[]
+  resetCodes   PasswordResetCode[]
+}
+
+/// Login session. The browser holds a random token in an httpOnly cookie; only its SHA-256 is stored.
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  userAgent String   @default("")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// One-time 6-digit code for "forgot password", sent by email or SMS.
+model PasswordResetCode {
+  id        String    @id @default(cuid())
+  userId    String
+  channel   String // EMAIL | SMS
+  codeHash  String
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+/// One row per user per calendar day (Asia/Ho_Chi_Minh). Powers the daily-minutes tracker.
+model DailyActivity {
+  id             String   @id @default(cuid())
+  userId         String
+  date           String // "YYYY-MM-DD" in Asia/Ho_Chi_Minh
+  minutesStudied Int      @default(0)
+  cardsReviewed  Int      @default(0)
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model VocabDeck {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  titleVi     String
+  description String
+  category    String // ACADEMIC | ENVIRONMENT | TECHNOLOGY | EDUCATION | HEALTH
+  color       String      @default("#4F46E5")
+  createdAt   DateTime    @default(now())
+  cards       Flashcard[]
+}
+
+model Flashcard {
+  id              String  @id @default(cuid())
+  deckId          String
+  word            String
+  ipa             String
+  partOfSpeech    String
+  definitionEn    String
+  meaningVi       String
+  exampleSentence String
+  collocations    String // JSON: string[]
+  bandLevel       Float   @default(6.5)
+
+  deck     VocabDeck          @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  progress UserCardProgress[]
+
+  @@index([deckId])
+}
+
+model UserCardProgress {
+  id             String    @id @default(cuid())
+  userId         String
+  flashcardId    String
+  easeFactor     Float     @default(2.5)
+  interval       Float     @default(0) // days (fractional: 1 minute = 1/1440)
+  repetitions    Int       @default(0)
+  lapses         Int       @default(0)
+  nextReviewDate DateTime  @default(now())
+  lastReviewedAt DateTime?
+  status         String    @default("NEW") // NEW | LEARNING | MASTERED
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flashcard Flashcard @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, flashcardId])
+  @@index([userId, nextReviewDate])
+}
+
+model MockTest {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  description     String   @default("")
+  skill           String // LISTENING | READING | WRITING | SPEAKING
+  difficulty      Float // 5.0 – 8.5
+  durationSeconds Int
+  isFullTest      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  sections TestSection[]
+  attempts UserAttempt[]
+}
+
+model TestSection {
+  id             String  @id @default(cuid())
+  testId         String
+  order          Int
+  title          String
+  instructions   String  @default("")
+  passageContent String? // Reading: paragraphs separated by a blank line
+  audioUrl       String? // Listening: optional real audio file; synthesized narration is used if missing
+  transcript     String? // Listening: JSON [{ start, end, speaker, text }]
+  promptText     String? // Writing / Speaking prompt or cue card
+  chartImageUrl  String? // Writing Task 1 visual (SVG/PNG in /public)
+  chartDescription String? // Writing Task 1: the chart's data in words (sent to the AI grader)
+  taskType       String? // Writing: TASK1 | TASK2 · Speaking: PART1 | PART2 | PART3
+  minWords       Int?    // Writing minimum words (150 / 250)
+
+  test      MockTest   @relation(fields: [testId], references: [id], onDelete: Cascade)
+  questions Question[]
+
+  @@index([testId])
+}
+
+model Question {
+  id            String  @id @default(cuid())
+  sectionId     String
+  order         Int
+  type          String // MCQ | TRUE_FALSE_NOT_GIVEN | FILL_BLANK | MATCHING | SPEAKING
+  questionText  String
+  options       String? // JSON: [{ key, text }]
+  correctAnswer String  @default("") // FILL_BLANK alternatives separated by "|"
+  evidenceQuote String? // exact substring of the passage / transcript
+  explanationVi String  @default("")
+  explanationEn String  @default("")
+
+  section TestSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@index([sectionId])
+}
+
+model UserAttempt {
+  id               String   @id @default(cuid())
+  userId           String
+  testId           String
+  skill            String // denormalised from MockTest for fast analytics
+  score            Int      @default(0)
+  maxScore         Int      @default(0)
+  bandScore        Float    @default(0)
+  timeSpentSeconds Int      @default(0)
+  userAnswers      String   @default("{}") // JSON: { [questionId]: string }
+  completedAt      DateTime @default(now())
+
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  test        MockTest      @relation(fields: [testId], references: [id], onDelete: Cascade)
+  evaluations AiEvaluation[]
+
+  @@index([userId, completedAt])
+}
+
+model AiEvaluation {
+  id                 String   @id @default(cuid())
+  attemptId          String
+  skill              String // WRITING | SPEAKING
+  sectionId          String?
+  userSubmissionText String
+  audioBlobUrl       String?
+  overallBand        Float
+  criteriaScores     String // JSON: [{ key, name, band, feedbackEn, feedbackVi }]
+  inlineCorrections  String // JSON: [{ original, corrected, errorType, explanationVi }]
+  upgradedVocab      String // JSON: [{ basicWord, band8Alternative, contextExample }]
+  band8SampleRewrite String
+  summaryEn          String   @default("")
+  summaryVi          String   @default("")
+  extraFeedback      String   @default("{}") // JSON: skill-specific extras (speaking metrics, tips)
+  isDemo             Boolean  @default(false)
+  model              String   @default("")
+  createdAt          DateTime @default(now())
+
+  attempt UserAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+}

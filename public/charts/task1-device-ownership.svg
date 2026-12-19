@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title desc" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="title">Percentage of households owning digital devices, 2014 and 2024</title>
+  <desc id="desc">Grouped bar chart. Smartphone: 38% in 2014, 91% in 2024. Laptop: 22% in 2014, 47% in 2024. Smart TV: 9% in 2014, 63% in 2024. Tablet: 12% in 2014, 18% in 2024.</desc>
+  <rect x="0" y="0" width="640" height="420" fill="#FFFFFF"/>
+  <text x="320" y="30" text-anchor="middle" font-size="16" font-weight="600" fill="#0F172A">Household ownership of digital devices (%)</text>
+
+  <!-- gridlines: plot area x 70..610, y 60..340 (0% at 340, 100% at 60; 2.8px per %) -->
+  <g stroke="#E2E8F0" stroke-width="1">
+    <line x1="70" y1="340" x2="610" y2="340"/>
+    <line x1="70" y1="284" x2="610" y2="284"/>
+    <line x1="70" y1="228" x2="610" y2="228"/>
+    <line x1="70" y1="172" x2="610" y2="172"/>
+    <line x1="70" y1="116" x2="610" y2="116"/>
+    <line x1="70" y1="60" x2="610" y2="60"/>
+  </g>
+  <g font-size="12" fill="#64748B" text-anchor="end">
+    <text x="62" y="344">0</text>
+    <text x="62" y="288">20</text>
+    <text x="62" y="232">40</text>
+    <text x="62" y="176">60</text>
+    <text x="62" y="120">80</text>
+    <text x="62" y="64">100</text>
+  </g>
+  <text x="22" y="200" font-size="12" fill="#64748B" text-anchor="middle" transform="rotate(-90 22 200)">Percentage of households</text>
+
+  <!-- Smartphone: group centre 137.5 -->
+  <rect x="100" y="233.6" width="34" height="106.4" rx="3" fill="#A5B4FC"/>
+  <rect x="141" y="85.2" width="34" height="254.8" rx="3" fill="#4F46E5"/>
+  <text x="117" y="227" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">38</text>
+  <text x="158" y="79" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">91</text>
+
+  <!-- Laptop: group centre 272.5 -->
+  <rect x="235" y="278.4" width="34" height="61.6" rx="3" fill="#A5B4FC"/>
+  <rect x="276" y="208.4" width="34" height="131.6" rx="3" fill="#4F46E5"/>
+  <text x="252" y="272" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">22</text>
+  <text x="293" y="202" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">47</text>
+
+  <!-- Smart TV: group centre 407.5 -->
+  <rect x="370" y="314.8" width="34" height="25.2" rx="3" fill="#A5B4FC"/>
+  <rect x="411" y="163.6" width="34" height="176.4" rx="3" fill="#4F46E5"/>
+  <text x="387" y="308" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">9</text>
+  <text x="428" y="157" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">63</text>
+
+  <!-- Tablet: group centre 542.5 -->
+  <rect x="505" y="306.4" width="34" height="33.6" rx="3" fill="#A5B4FC"/>
+  <rect x="546" y="289.6" width="34" height="50.4" rx="3" fill="#4F46E5"/>
+  <text x="522" y="300" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">12</text>
+  <text x="563" y="283" font-size="12" font-weight="600" fill="#0F172A" text-anchor="middle">18</text>
+
+  <g font-size="13" fill="#0F172A" text-anchor="middle">
+    <text x="137.5" y="362">Smartphone</text>
+    <text x="272.5" y="362">Laptop</text>
+    <text x="407.5" y="362">Smart TV</text>
+    <text x="542.5" y="362">Tablet</text>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12" fill="#334155">
+    <rect x="236" y="388" width="14" height="14" rx="2" fill="#A5B4FC"/>
+    <text x="256" y="399">2014</text>
+    <rect x="336" y="388" width="14" height="14" rx="2" fill="#4F46E5"/>
+    <text x="356" y="399">2024</text>
+  </g>
+</svg>
