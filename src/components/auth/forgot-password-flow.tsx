@@ -175,7 +175,7 @@ export function ForgotPasswordFlow() {
             </p>
           </div>
           {sent?.devConsole && (
-            <FormAlert tone="info">Chế độ phát triển: chưa cấu hình {sent.channel === "SMS" ? "SMS" : "SMTP"}, mã được in ra cửa sổ terminal đang chạy server.</FormAlert>
+            <FormAlert tone="info">Chế độ phát triển: chưa cấu hình {sent.channel === "SMS" ? "SMS" : "SMTP"}, mã được in ra log của server (terminal khi chạy máy cá nhân, hoặc Vercel → Logs).</FormAlert>
           )}
           <form method="post" onSubmit={reset} className="space-y-4" noValidate>
             {error && <FormAlert>{error}</FormAlert>}

@@ -13,16 +13,17 @@ Requirements: **Node.js 18.17+** (20 LTS recommended). Chrome or Edge gives the 
 ```bash
 npm install
 cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
-npx prisma db push            # creates prisma/dev.db (SQLite) from the schema
+# fill DATABASE_URL and DATABASE_URL_UNPOOLED (PostgreSQL / Neon), see section 3
+npx prisma db push            # creates the tables
 npx prisma db seed            # loads the demo student, decks, tests and a graded sample essay
 npm run dev                   # http://localhost:3000
 ```
 
 Sign in with the demo account **demo@ieltspathway.vn** (or **0900000001**) / **Demo1234**, or register a new one at `/register`.
 
-That's it — no external database or API key is required. Without `API_KEY` the app runs in **AI Demo Mode**: Writing and Speaking are scored by a built-in rule-based grader (clearly labelled as an estimate).
+No API key is required to try it. Without `API_KEY` the app runs in **AI Demo Mode**: Writing and Speaking are scored by a built-in rule-based grader (clearly labelled as an estimate).
 
-To reset all data at any time: `npm run db:reset`.
+To reset all data: `npm run db:reset` (the seed refuses to run once real students have registered, unless `SEED_FORCE=true`).
 
 ## 2. Enabling real AI grading
 
@@ -50,13 +51,18 @@ Set `API_KEY` (any non-empty string for Ollama). Grading first uses Structured O
 
 `/thpt` lists English tests in the format used since 2025 (Chương trình GDPT 2018): 40 multiple-choice questions, 50 minutes, 0.25 points each — notice/advert cloze (1–6), leaflet cloze (7–12), arrangement (13–17), sentence completion (18–22), two reading passages (23–30, 31–40). Tests are stored with `skill = "THPT"`, use the multi-passage reading room, are scored out of 10 and are kept out of the IELTS band estimate. The tests are written for this app in the official format (not copies of official papers); add more in `prisma/seed-data/thpt.ts` — the seed checks that every test has 40 questions and every evidence quote exists in its passage.
 
-## 3. Switching to PostgreSQL
+## 3. Database and deploying to Vercel
 
-1. In `prisma/schema.prisma` change `provider = "sqlite"` to `provider = "postgresql"`.
-2. Set `DATABASE_URL="postgresql://user:pass@localhost:5432/ielts_pathway?schema=public"`.
-3. `npx prisma db push && npx prisma db seed`.
+The app uses **PostgreSQL**; [Neon](https://neon.tech) works well and has a free tier. The schema only uses portable column types, so SQLite also works for offline work (set `provider = "sqlite"`, remove `directUrl`, `DATABASE_URL="file:./dev.db"`).
 
-The schema only uses portable column types (enum-like fields are strings validated in TypeScript; JSON is stored as text and parsed with zod), so no other change is needed.
+**Deploy (Vercel + Neon):**
+
+1. Vercel → **Add New… → Project** → import the GitHub repository. Framework: Next.js (detected).
+2. Before or after the first deploy: project → **Storage → Create Database → Neon (Postgres)** → connect it to the project (all environments). This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+3. Project → **Settings → Environment Variables**: add `API_KEY`, `BASE_URL`, `AI_MODEL` (and optionally `AI_AUDIO_MODEL`, `AUTH_DEV_CODES`, SMTP/SMS settings) from `.env.example`.
+4. **Deployments → Redeploy.** The `vercel-build` script runs `prisma db push` (creates/updates tables; it stops instead of dropping data), seeds the demo content **only if the database has no tests yet**, then builds.
+
+Every push to `main` deploys again automatically. Notes for serverless hosting: speaking recordings are not stored server-side (the read-only filesystem makes `/api/uploads/audio` answer 503; recordings stay playable in the browser session and pronunciation scoring does not need them), and the auth rate limiter is per instance.
 
 ## 4. What's inside
 

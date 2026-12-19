@@ -45,6 +45,13 @@ function assertEvidence() {
 
 async function main() {
   assertEvidence();
+  // The seed wipes every table. Refuse when real students have registered, unless forced.
+  const realUsers = await prisma.user.count({ where: { email: { not: "demo@ieltspathway.vn" } } });
+  if (realUsers > 0 && process.env.SEED_FORCE !== "true") {
+    throw new Error(
+      `Refusing to seed: ${realUsers} registered account(s) would be deleted. Set SEED_FORCE=true to wipe everything anyway.`,
+    );
+  }
   console.log("🧹  Clearing existing data…");
   await prisma.aiEvaluation.deleteMany();
   await prisma.userAttempt.deleteMany();

@@ -19,9 +19,13 @@ export function smsProvider(): "esms" | "twilio" | null {
   return null;
 }
 
-/** Codes may be shown in the console only outside production. */
+/**
+ * Codes may be printed to the server log instead of being delivered: always in development,
+ * and in production only while testing with AUTH_DEV_CODES="true" (read them in Vercel → Logs).
+ * Turn it off before real students use the site.
+ */
 export function devFallbackAllowed(): boolean {
-  return process.env.NODE_ENV !== "production";
+  return process.env.NODE_ENV !== "production" || process.env.AUTH_DEV_CODES === "true";
 }
 
 export function channelAvailable(channel: Channel): boolean {

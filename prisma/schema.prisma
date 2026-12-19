@@ -1,8 +1,7 @@
 // IELTS Pathway — Prisma schema
 //
-// Portable by design: the same models run on SQLite (default, zero setup) and PostgreSQL.
-// To switch to PostgreSQL, change `provider = "sqlite"` to `provider = "postgresql"` below
-// and point DATABASE_URL at your Postgres instance (see .env.example).
+// Runs on PostgreSQL (Neon in production). The models stay portable: to go back to SQLite for
+// offline work, set provider = "sqlite", drop directUrl and use DATABASE_URL="file:./dev.db".
 //
 // Portability notes:
 //  - Enum-like fields are stored as String; the allowed values are documented next to each
@@ -15,8 +14,10 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Neon (via the Vercel integration) provides a pooled URL for the app and a direct one for schema changes.
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model User {
